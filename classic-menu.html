@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Coffee House · About &amp; Menu</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(92%,1100px);background:#fff9ed;color:#183e34;font:1.1rem/1.55 system-ui}header,nav,article,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem}header,footer{padding:22px 0}a{color:inherit;text-underline-offset:5px}section{padding:24px 0}#about{background:#19483d;color:#fff9ed;border-radius:26px;display:grid;grid-template-columns:55% 45%;padding:5%;align-items:center}h1,h2,h3{font:normal 2.7rem/1.06 Georgia;margin:.35em 0}h1{font-size:clamp(3rem,6vw,5rem);letter-spacing:-.04em}h3{font-size:1.65rem}small{letter-spacing:.16em;font-weight:bold;font-size:.8rem}p{max-width:42ch;margin:10px 0 20px}svg{width:100%}button,.cta{display:inline-block;font:600 1rem system-ui;background:#ffd372;color:#183e34;border:0;border-radius:40px;padding:14px 20px;cursor:pointer;text-decoration:none}button:hover,.cta:hover{background:#ffb984}article{border-top:1px solid #b6b9a9;padding:16px 0}article p{margin:0 0 8px}button{white-space:nowrap}footer{border-top:1px solid;font-size:.9rem}#status{color:#973514}
+@media(max-width:680px){#about{grid-template-columns:auto;padding:8%}svg{width:75%;margin:auto}header{font-size:.92rem}article{align-items:start;flex-direction:column;gap:4px}h2{font-size:2.2rem}}
+</style>
+<header id="top"><strong>☕ The Coffee House</strong><nav><a href="#about">About</a><a href="#menu">Menu</a></nav></header>
+<main>
+<section id="about"><div>
+<small>OUR STORY</small>
+<h1>Room for one more.</h1>
+<p>We started The Coffee House with a single shared table. Pull up a chair for a slow pour-over, a warm toastie or a long catch-up with a friend.</p>
+<a class="cta" href="#menu">Explore our menu ↓</a></div>
+<svg viewBox="0 0 400 360" aria-hidden="true">
+<circle cx="200" cy="180" r="164" fill="#ffb38b"/>
+<ellipse cx="204" cy="277" rx="137" ry="33" fill="#b84d29"/>
+<ellipse cx="187" cy="258" rx="139" ry="36" fill="#ffda75"/>
+<path d="M270 166 Q365 130 326 205 Q310 231 264 218" stroke="#fff9ed" stroke-width="22" fill="none"/>
+<path d="M81 146 Q84 274 187 272 Q292 274 293 146" fill="#fff9ed"/>
+<ellipse cx="187" cy="146" rx="106" ry="37" fill="#fff9ed"/>
+<ellipse cx="187" cy="147" rx="94" ry="28" fill="#502a21"/>
+<path d="M122 148 Q146 130 168 134" fill="none" stroke="#c88757" stroke-width="6" stroke-linecap="round"/>
+<path d="M162 102 C184 78 134 77 160 50 M208 95 C232 70 190 66 213 40" stroke="#fff9ed" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M185 245 Q125 200 168 199 Q181 199 185 212 Q200 185 218 207 Q229 221 185 245" fill="#cd532c"/>
+</svg></section>
+<section id="menu"><h2>On the menu</h2>
+<p>Tap Listen to hear a dish and its price.</p>
+<div id="status" role="status"></div>
+<!-- Edit the names, prices and descriptions below. Audio follows the text. -->
+<article><div><h3>Pour-over coffee · ₹160</h3><p>Black coffee brewed by hand, one cup at a time.</p></div></article>
+<article><div><h3>Cold coffee · ₹149</h3><p>Espresso blended with chilled milk and ice.</p></div></article>
+<article><div><h3>Paneer tikka · ₹299</h3><p>Grilled paneer with peppers and mint chutney.</p></div></article>
+<article><div><h3>Masala toastie · ₹195</h3><p>Spiced potatoes and cheddar on toasted sourdough.</p></div></article>
+</section></main>
+<footer>Sample café menu <a href="#top">Back to top ↑</a></footer>
+<script>
+const message=document.querySelector('#status');
+let current;
+function stop(){const last=current;current=null;if(last)last.textContent='▶ Listen';speechSynthesis.cancel()}
+if(!window.speechSynthesis || !window.SpeechSynthesisUtterance){
+message.textContent='Audio is unavailable in this browser.';
+}else{
+document.querySelectorAll('article').forEach(row=>{
+ const button=document.createElement('button');
+ const text=row.querySelector('div').innerText.replace(/₹([0-9]+)/,'$1 rupees').replace('·','.');
+ button.textContent='▶ Listen';
+ button.onclick=()=>{
+ const repeat=current===button;stop();message.textContent='';
+ if(repeat)return;
+ current=button;button.textContent='■ Stop';
+ const voice=new SpeechSynthesisUtterance(text);
+ voice.lang='en-IN';
+ voice.onend=voice.onerror=e=>{
+ if(current!==button)return;
+ current=null;button.textContent='▶ Listen';
+ if(e.type==='error')message.textContent='Audio could not play. Try opening this file in another browser.';
+ };
+ speechSynthesis.speak(voice)
+ };
+ row.append(button)
+});
+window.addEventListener('pagehide',stop)
+}
+</script>
+</html>
